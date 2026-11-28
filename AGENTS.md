@@ -16,6 +16,4 @@ Test with builds on the hosts available to you, and leave queueing pipelines to 
 ## Conventions
 
 - Specs and plans go on the issue or the pull request, not in `docs/superpowers`.
-- Review findings go on the pull request, as review comments on the lines they concern. Each thread gets a reply saying what was done: fixed (with the commit), moved to an issue (with the link), or left as is (with why). Then the thread is resolved.
-- Findings outside the pull request's scope become issues.
 - Run the checks [CONTRIBUTING.md](CONTRIBUTING.md#checks) lists for the change, and where one couldn't run, say so in the pull request rather than reporting a pass.
