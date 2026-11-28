@@ -10,6 +10,7 @@ module ArtifactTransfer
     BOX_PATH = File.join('vagrant', 'vagrant.box').freeze
     IMAGE_PATH = 'image'.freeze
     METADATA_PATH = 'metadata.json'.freeze
+    CHECKSUM_PATH = 'checksum.sha256'.freeze
     ARCHIVE_COMMAND = RbConfig::CONFIG['host_os'].match?(/darwin|mswin|mingw|cygwin/i) ? 'tar' : 'bsdtar'
     PIGZ_COMMAND = 'pigz'.freeze
 
@@ -49,6 +50,12 @@ module ArtifactTransfer
       value
     rescue JSON::ParserError => error
       raise "Vagrant metadata is not valid JSON: #{metadata_path}: #{error.message}"
+    end
+
+    # Packer's checksum post-processor appends to this file and publication reads its first line,
+    # so a checksum of an earlier box is removed before the box is rewritten.
+    def remove_checksum(artifact_directory)
+      FileUtils.rm_f(File.join(artifact_directory, CHECKSUM_PATH))
     end
 
     def staging_path(artifact_directory, operation)
@@ -169,6 +176,7 @@ module ArtifactTransfer
       source_box = File.join(artifact_directory, BOX_PATH)
       require_file(source_box, 'Packer Vagrant box')
       validate_tool(ARCHIVE_COMMAND, 'tar implementation')
+      remove_checksum(artifact_directory)
       input_size = File.size(source_box)
 
       selected_provider = nil
@@ -203,6 +211,7 @@ module ArtifactTransfer
       selected_provider = provider(image)
       validate_tool(ARCHIVE_COMMAND, 'tar implementation')
       validate_tool(PIGZ_COMMAND, 'pigz parallel gzip compressor')
+      remove_checksum(artifact_directory)
 
       compression_duration = nil
       with_staging(artifact_directory, 'restore') do |staging|

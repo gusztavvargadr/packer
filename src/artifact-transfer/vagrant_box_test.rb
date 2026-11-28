@@ -30,6 +30,12 @@ module ArtifactTransfer
       raise message unless condition
     end
 
+    def write_stale_checksum(artifact)
+      checksum = File.join(artifact, 'checksum.sha256')
+      File.write(checksum, "#{'0' * 64}\tvagrant.box\n")
+      checksum
+    end
+
     def write_box(directory, provider:, files: {})
       contents = File.join(directory, 'contents')
       FileUtils.mkdir_p(contents)
@@ -139,7 +145,8 @@ module ArtifactTransfer
         File.binwrite(File.join(image, 'disk.vmdk'), 'disk contents')
         box = File.join(vagrant, 'vagrant.box')
         File.binwrite(box, 'recoverable publication box')
-        yield root, artifact, image, box
+        checksum = write_stale_checksum(artifact)
+        yield root, artifact, image, box, checksum
       end
     end
 
@@ -159,8 +166,11 @@ module ArtifactTransfer
         source_box = File.join(vagrant, 'vagrant.box')
         input_size = File.size(source_box)
         assert(File.binread(source_box, 2) != "\x1F\x8B".b, 'test input is not an uncompressed Packer-style box')
+        checksum_file = write_stale_checksum(artifact)
 
         prepare_stdout, _prepare_stderr, _prepare_status = run_module('prepare', artifact)
+
+        assert(!File.exist?(checksum_file), 'prepare kept a stale checksum')
 
         assert(File.binread(File.join(artifact, 'image', 'disk.vmdk')) == 'disk contents', 'prepare did not promote unpacked box contents')
         metadata = JSON.parse(File.read(File.join(artifact, 'image', 'metadata.json')))
@@ -174,7 +184,10 @@ module ArtifactTransfer
         assert(prepare_result['outcome'] == 'passed', 'prepare did not record its functional outcome')
 
         FileUtils.rm_rf(vagrant)
+        write_stale_checksum(artifact)
         restore_stdout, _restore_stderr, _restore_status = run_module('restore', artifact)
+
+        assert(!File.exist?(checksum_file), 'restore kept a stale checksum')
 
         publication_box = File.join(vagrant, 'vagrant.box')
         assert(File.binread(publication_box, 2) == "\x1F\x8B".b, 'restore did not produce a gzip-compressed publication box')
@@ -367,7 +380,7 @@ module ArtifactTransfer
     end
 
     def missing_pigz_preserves_prior_output
-      with_recoverable_publication('vagrant-box-pigz-') do |root, artifact, image, box|
+      with_recoverable_publication('vagrant-box-pigz-') do |root, artifact, image, box, checksum|
         environment = { 'PATH' => isolated_tool_path(root) }
 
         _stdout, stderr, status = run_module('restore', artifact, allow_failure: true, environment: environment)
@@ -375,11 +388,12 @@ module ArtifactTransfer
         assert(!status.success?, 'restore accepted a missing pigz executable')
         assert(stderr.include?('pigz') && stderr.include?('required'), "restore did not explain the missing pigz dependency: #{stderr}")
         assert_recoverable_publication(root, image, box, 'missing pigz failure')
+        assert(File.file?(checksum), 'restore removed the checksum before validating its tools')
       end
     end
 
     def compression_failure_preserves_prior_output
-      with_recoverable_publication('vagrant-box-compression-') do |root, artifact, image, box|
+      with_recoverable_publication('vagrant-box-compression-') do |root, artifact, image, box, checksum|
         environment = { 'PATH' => isolated_tool_path(root, pigz_source: executable_path(ARCHIVE_COMMAND)) }
 
         _stdout, stderr, status = run_module('restore', artifact, allow_failure: true, environment: environment)
@@ -387,6 +401,7 @@ module ArtifactTransfer
         assert(!status.success?, 'restore accepted a failed compression process')
         assert(stderr.include?('failed'), 'restore did not explain the compression failure')
         assert_recoverable_publication(root, image, box, 'compression failure')
+        assert(!File.exist?(checksum), 'failed restore kept the checksum of a box it was replacing')
       end
     end
 
