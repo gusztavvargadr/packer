@@ -67,8 +67,6 @@ build {
 }
 
 locals {
-  # Matches gusztavvargadr/chef's src/kitchen.vagrant.yml, so Test Kitchen finds it installed.
-  chef_version             = "18.11.11"
   chef_bootstrap_directory = "${path.root}/../../lib/gusztavvargadr/chef/src/bootstrap"
   chef_execute_command     = "chmod +x {{ .Path }}; sudo {{ .Vars }} {{ .Path }}"
 
@@ -90,10 +88,6 @@ build {
   provisioner "shell" {
     script          = "${local.chef_bootstrap_directory}/provision.sh"
     execute_command = local.chef_execute_command
-
-    env = {
-      CHEF_VERSION = local.chef_version
-    }
   }
 
   provisioner "file" {
@@ -112,7 +106,6 @@ build {
     valid_exit_codes = [0, 35]
 
     env = {
-      CHEF_VERSION     = local.chef_version
       CHEF_POLICY_PATH = local.chef_destination
       CHEF_ATTRIBUTES  = local.chef_attributes
     }
@@ -129,7 +122,6 @@ build {
     pause_before    = "120s"
 
     env = {
-      CHEF_VERSION     = local.chef_version
       CHEF_POLICY_PATH = local.chef_destination
       CHEF_ATTRIBUTES  = local.chef_attributes
     }
