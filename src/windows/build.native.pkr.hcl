@@ -81,8 +81,6 @@ build {
 }
 
 locals {
-  # Matches gusztavvargadr/chef's src/kitchen.vagrant.yml, so Test Kitchen finds it installed.
-  chef_version             = "18.11.11"
   chef_bootstrap_directory = "${path.root}/../../lib/gusztavvargadr/chef/src/bootstrap"
 
   chef_destination = "C:/Windows/Temp/chef/"
@@ -96,7 +94,6 @@ locals {
   native_provider_guest_additions_reconcile = lookup(local.native_provider_options, "guest_additions_reconcile", "false")
 
   native_chef_environment = {
-    CHEF_VERSION                         = local.chef_version
     CHEF_POLICY_PATH                     = local.chef_destination
     CHEF_ATTRIBUTES                      = local.chef_attributes
     VIRTUALBOX_GUEST_ADDITIONS_RECONCILE = local.native_provider_guest_additions_reconcile
@@ -120,10 +117,6 @@ build {
 
   provisioner "powershell" {
     script = "${local.chef_bootstrap_directory}/provision.ps1"
-
-    env = {
-      CHEF_VERSION = local.chef_version
-    }
 
     elevated_user     = local.communicator.username
     elevated_password = local.communicator.password

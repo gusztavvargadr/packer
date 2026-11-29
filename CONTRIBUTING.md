@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-- The .NET SDK, Packer, Chef Workstation, Vagrant, and the provider. The native builds run `chef install` and `chef export` on the build machine.
+- The .NET 10 SDK or later, which Cake 7 needs, Packer, Chef Workstation, Vagrant, and the provider. The native builds run `chef install` and `chef export` on the build machine.
 - Ruby, and the archive tools the [artifact-transfer README](src/artifact-transfer/README.md) lists. Every image build uses both.
 - rclone with an `r2` remote, for publication.
 - Docker, for the site preview.

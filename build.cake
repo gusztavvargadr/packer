@@ -3,7 +3,7 @@ var target = Argument("target", "default");
 var reportHostAndProvider = Argument("reportHostAndProvider", false);
 
 var author = Argument("author", "gusztavvargadr");
-var version = Argument("version", "2607.1.0");
+var version = Argument("version", "2611.0.0");
 var boxMetadataOrigin = Argument("boxMetadataOrigin", "https://vagrant.gusztavvargadr.me");
 
 var configurationParts = configuration.Split('/', StringSplitOptions.RemoveEmptyEntries);
