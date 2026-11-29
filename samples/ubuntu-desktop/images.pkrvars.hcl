@@ -5,9 +5,9 @@ images = {
     }
 
     native = {
-      source_iso_url_local  = "ubuntu-24.04.4-desktop-amd64.iso"
-      source_iso_url_remote = "https://releases.ubuntu.com/24.04/ubuntu-24.04.4-desktop-amd64.iso"
-      source_iso_checksum   = "sha256:3a4c9877b483ab46d7c3fbe165a0db275e1ae3cfe56a5657e5a47c2f99a99d1e"
+      source_iso_url_local  = "ubuntu-24.04.5.1-desktop-amd64.iso"
+      source_iso_url_remote = "https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
+      source_iso_checksum   = "sha256:4da4a0c9035da8e68a59a838674f403f0a54472c78a83b4fb7f78d03588f85a7"
 
       chef_attributes = "ubuntu"
     }
@@ -35,9 +35,9 @@ images = {
     }
 
     native = {
-      source_iso_url_local  = "ubuntu-24.04.4-desktop-arm64.iso"
-      source_iso_url_remote = "https://cdimage.ubuntu.com/ubuntu/releases/24.04/release/ubuntu-24.04.4-desktop-arm64.iso"
-      source_iso_checksum   = "sha256:c2610520bf582976839a1724c669e1cfed0547427be5a0ad12d457b92b46ffbe"
+      source_iso_url_local  = "ubuntu-24.04.5-desktop-arm64.iso"
+      source_iso_url_remote = "https://cdimage.ubuntu.com/ubuntu/releases/24.04/release/ubuntu-24.04.5-desktop-arm64.iso"
+      source_iso_checksum   = "sha256:2be09ca883921bff6d8e6b0bfbafd13e32436553b7086f33bce3a4c5bad8bd14"
 
       chef_attributes = "ubuntu"
     }
