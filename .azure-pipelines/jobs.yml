@@ -18,6 +18,9 @@ jobs:
         - ${{ if ne(parameters.hostArchitecture, '') }}:
           - Agent.OS -equals Darwin
           - Agent.OSArchitecture -equals ${{ parameters.hostArchitecture }}
+        # AMD64 images: the ARM64 macOS agents have the same providers, but can't run them.
+        - ${{ else }}:
+          - Agent.OSArchitecture -equals X64
 
     workspace:
       clean: all
@@ -168,6 +171,9 @@ jobs:
           - ${{ if ne(parameters.hostArchitecture, '') }}:
             - Agent.OS -equals Darwin
             - Agent.OSArchitecture -equals ${{ parameters.hostArchitecture }}
+          # AMD64 images: the ARM64 macOS agents have the same providers, but can't run them.
+          - ${{ else }}:
+            - Agent.OSArchitecture -equals X64
 
       workspace:
         clean: all
