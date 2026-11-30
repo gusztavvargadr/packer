@@ -1,3 +1,27 @@
+# On macOS 27.2.1, retrying a refused non-blocking connect returns EISCONN, so Ruby's
+# Socket.tcp with connect_timeout returns an unconnected socket and Vagrant reports every
+# forwarded port as in use (#652). A port is in use only if the socket has a peer.
+if Vagrant::Util::Platform.darwin?
+  require "vagrant/util/is_port_open"
+
+  module Vagrant::Util::IsPortOpen
+    def is_port_open?(host, port)
+      socket = Socket.tcp(host, port, connect_timeout: 0.1)
+      begin
+        socket.remote_address
+        true
+      rescue Errno::EINVAL, Errno::ENOTCONN
+        false
+      ensure
+        socket.close
+      end
+    rescue Errno::ETIMEDOUT, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, \
+        Errno::ENETUNREACH, Errno::EACCES, Errno::ENOTCONN, Errno::EALREADY
+      false
+    end
+  end
+end
+
 Vagrant.configure("2") do |config|
   config.vm.provider "hyperv" do |provider, override|
     hyperv_network_bridge = ENV.fetch("VAGRANT_HYPERV_NETWORK_BRIDGE", "Default Switch")
