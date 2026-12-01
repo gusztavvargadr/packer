@@ -25,8 +25,8 @@ jobs:
     workspace:
       clean: all
 
-    # Windows Server 2025 on the qemu and virtualbox hosts installs two cumulative updates and can take over 150 minutes.
-    timeoutInMinutes: 240
+    # The slowest builds take about 100 minutes on the home hosts. A longer job means a slow host or a stuck build, so it fails early.
+    timeoutInMinutes: 120
 
     variables:
       sourcePipelineArtifactsPath: $[ replace(variables['resources.pipeline.source.pipelineName'], '.', '/') ]
