@@ -258,7 +258,7 @@ if vmware?
   unless vmware_tools_version_matches
     vmware_tools_source = configured_vmware_tools_source
     if vmware_tools_source.empty?
-      vmware_tools_source = 'https://packages-prod.broadcom.com/tools/releases/13.1.0/windows/x64/VMware-tools-13.1.0-25218885-x64.exe'
+      vmware_tools_source = 'https://packages-prod.broadcom.com/tools/releases/13.1.5/windows/x64/VMware-tools-13.1.5-25544008-x64.exe'
     end
     vmware_tools_target = "#{Chef::Config['file_cache_path']}/VMware-tools.exe"
 
