@@ -21,6 +21,8 @@ locals {
     vmx_data = {
       firmware        = "efi"
       "sata1.present" = "TRUE"
+      # No automatic VMware Tools upgrades, as with Windows updates. During a build, the host's bundled version would replace the recipe's in the background, and a reboot during that upgrade leaves no tools (#656).
+      "tools.upgrade.policy" = "manual"
     }
     vmx_remove_ethernet_interfaces = local.native_build ? false : true
   }
