@@ -25,8 +25,8 @@ jobs:
     workspace:
       clean: all
 
-    # The slowest builds take about 100 minutes on the home hosts. A longer job means a slow host or a stuck build, so it fails early.
-    timeoutInMinutes: 120
+    # The slowest builds take about 100 minutes on the home hosts and about 135 on the cloud hosts. A longer job means a stuck build.
+    timeoutInMinutes: 180
 
     variables:
       sourcePipelineArtifactsPath: $[ replace(variables['resources.pipeline.source.pipelineName'], '.', '/') ]
