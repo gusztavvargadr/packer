@@ -119,4 +119,6 @@ source "virtualbox-ovf" "core" {
   ssh_username = local.communicator.username
   ssh_password = local.communicator.password
   ssh_timeout  = local.communicator.timeout
+
+  pause_before_connecting = local.virtualbox_ovf_source_options.pause_before_connecting
 }

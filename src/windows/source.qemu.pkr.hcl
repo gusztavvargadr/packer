@@ -108,4 +108,6 @@ source "qemu" "import" {
   ssh_username = local.communicator.username
   ssh_password = local.communicator.password
   ssh_timeout  = local.communicator.timeout
+
+  pause_before_connecting = local.qemu_import_source_options.pause_before_connecting
 }
