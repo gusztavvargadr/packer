@@ -71,8 +71,8 @@ images = {
       guest_os_type                 = "arm-windows11-64"
       network_adapter_pcislotnumber = "160"
       network_adapter_type          = "vmxnet3"
-      tools_source                  = "https://packages-prod.broadcom.com/tools/releases/13.1.0/windows/arm/VMware-tools-13.1.0-25218885-arm.exe"
-      tools_version                 = "13.1.0"
+      tools_source                  = "https://packages-prod.broadcom.com/tools/releases/13.1.5/windows/arm/VMware-tools-13.1.5-25544008-arm.exe"
+      tools_version                 = "13.1.5"
       vmx_usb_xhci_present          = "TRUE"
     }
   }
