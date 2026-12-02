@@ -105,7 +105,7 @@ images = {
       source_iso_url_remote = ""
       source_iso_checksum   = "sha256:0e4e5429119ae0af180eb9f179f874885c44c4f6d4bb2561617e444068f0e4d0"
 
-      boot_image_name  = "Windows Server 2025 SERVERSTANDARD"
+      boot_image_name  = "Windows Server 2028 Standard (Desktop Experience)"
       boot_product_key = "MFY9F-XBN2F-TYFMP-CCV49-RMYVH"
     }
 
@@ -128,7 +128,7 @@ images = {
       source_iso_url_remote = ""
       source_iso_checksum   = "sha256:0e4e5429119ae0af180eb9f179f874885c44c4f6d4bb2561617e444068f0e4d0"
 
-      boot_image_name  = "Windows Server 2025 SERVERSTANDARDCORE"
+      boot_image_name  = "Windows Server 2028 Standard"
       boot_product_key = "MFY9F-XBN2F-TYFMP-CCV49-RMYVH"
     }
 
