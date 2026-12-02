@@ -135,9 +135,9 @@ images = {
     }
 
     native = {
-      source_iso_url_local  = "Windows11_InsiderPreview_EnterpriseVL_x64_en-us_29617_1000.iso"
+      source_iso_url_local  = "Windows11_InsiderPreview_EnterpriseVL_x64_en-us_29712_1000.iso"
       source_iso_url_remote = ""
-      source_iso_checksum   = "sha256:403213b4a69f03e9bd595cedb57b9a51ac4248f434e71ccf9d445679a7cf92a5"
+      source_iso_checksum   = "sha256:fcc7cce31cb6616e150abd7da5e47c2db00f3666ae0a3e982920bdc53e04691a"
 
       boot_setup_script = "setup.cmd"
       boot_image_name   = "Windows 11 Enterprise"
