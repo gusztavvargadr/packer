@@ -12,6 +12,10 @@ locals {
 
     boot_wait        = "1s"
     shutdown_timeout = "5m"
+
+    # The guest's network starts as Public at boot and turns Private a few seconds later, which drops SSH connections made before.
+    # Reconnecting after the pause keeps the Vagrant build's provisioners off a connection made in that window.
+    pause_before_connecting = local.vagrant_build ? "30s" : "0s"
   }
 
   communicator = {

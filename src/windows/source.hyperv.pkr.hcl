@@ -98,4 +98,6 @@ source "hyperv-vmcx" "core" {
   ssh_username = local.communicator.username
   ssh_password = local.communicator.password
   ssh_timeout  = local.communicator.timeout
+
+  pause_before_connecting = local.hyperv_vmcx_source_options.pause_before_connecting
 }
