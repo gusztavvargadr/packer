@@ -78,6 +78,29 @@ build {
       "unzip -jo \"${local.vmware_boot_drivers_archive}\" \"vmxnet3/Win10_1709/ARM64/vmxnet3.cat\" \"vmxnet3/Win10_1709/ARM64/vmxnet3.inf\" \"vmxnet3/Win10_1709/ARM64/vmxnet3.sys\" -d \"${local.vmware_boot_drivers_directory}\"",
     ] : ["echo VMware boot drivers not required"]
   }
+
+  # The ISO comes from Downloads like the source ISOs, or else from packer_cache, which CI workspaces don't keep.
+  # It hard-links driver files across its folders, and its files are read-only, so the whole top-level folder is extracted and made writable.
+  provisioner "shell-local" {
+    inline = local.virtualbox_boot_drivers_enabled ? [
+      "iso_name=\"${basename(local.virtualbox_boot_drivers_iso_url)}\"",
+      "extract=\"${local.virtualbox_boot_drivers_directory}-iso\"",
+      "verify() { echo \"${local.virtualbox_boot_drivers_iso_checksum}  $1\" | shasum -a 256 -c - > /dev/null 2>&1; }",
+      "cleanup() { if [ -d \"$extract\" ]; then chmod -R u+w \"$extract\" && rm -rf \"$extract\"; fi; }",
+      "trap cleanup EXIT",
+      "cleanup",
+      "iso=\"${local.downloads_directory}/$iso_name\"",
+      "if ! verify \"$iso\"; then iso=\"packer_cache/$iso_name\"; mkdir -p packer_cache; fi",
+      "if ! verify \"$iso\"; then curl -fsSL --retry 3 --retry-all-errors -o \"$iso.part\" \"${local.virtualbox_boot_drivers_iso_url}\"; mv \"$iso.part\" \"$iso\"; fi",
+      "echo \"${local.virtualbox_boot_drivers_iso_checksum}  $iso\" | shasum -a 256 -c -",
+      "rm -rf \"${local.virtualbox_boot_drivers_directory}\"",
+      "mkdir -p \"$extract\" \"${local.virtualbox_boot_drivers_directory}\"",
+      "bsdtar -xf \"$iso\" -C \"$extract\" \"${split("/", local.virtualbox_boot_drivers_iso_directory)[0]}\"",
+      "cp \"$extract/${local.virtualbox_boot_drivers_iso_directory}/\"* \"${local.virtualbox_boot_drivers_directory}/\"",
+      "chmod -R u+w \"${local.virtualbox_boot_drivers_directory}\"",
+      "ls -l \"${local.virtualbox_boot_drivers_directory}\"",
+    ] : ["echo VirtualBox boot drivers not required"]
+  }
 }
 
 locals {
