@@ -39,6 +39,13 @@ locals {
   virtualbox_boot_command_key_buffer = lookup(local.virtualbox_image_options, "boot_command_key_buffer", "false") == "true" ? join("", [for index in range(32) : " "]) : ""
   virtualbox_remove_ide_controller   = lookup(local.virtualbox_image_options, "remove_ide_controller", "false") == "true"
 
+  virtualbox_boot_drivers_enabled       = local.native_build && local.image_provider == "virtualbox" && lookup(local.virtualbox_image_options, "boot_driver_iso_url", "") != ""
+  virtualbox_boot_drivers_iso_url       = lookup(local.virtualbox_image_options, "boot_driver_iso_url", "")
+  virtualbox_boot_drivers_iso_checksum  = trimprefix(lookup(local.virtualbox_image_options, "boot_driver_iso_checksum", ""), "sha256:")
+  virtualbox_boot_drivers_iso_directory = lookup(local.virtualbox_image_options, "boot_driver_iso_directory", "")
+  virtualbox_boot_drivers_directory     = "${local.artifacts_directory}/boot-drivers"
+  virtualbox_boot_driver_files          = local.virtualbox_boot_drivers_enabled ? ["${local.virtualbox_boot_drivers_directory}/*"] : []
+
   virtualbox_iso_source_options = merge(local.source_options_build, local.virtualbox_source_options, local.virtualbox_image_options)
   virtualbox_iso_boot_command = [
     for index, command in local.virtualbox_iso_source_options.boot_command : index == 0 ? command : "${local.virtualbox_boot_command_key_buffer}${command}"
@@ -56,6 +63,7 @@ source "virtualbox-iso" "core" {
   iso_urls     = local.virtualbox_iso_source_options.iso_urls
   iso_checksum = local.virtualbox_iso_source_options.iso_checksum
   cd_content   = local.virtualbox_iso_source_options.cd_content
+  cd_files     = local.virtualbox_boot_driver_files
 
   audio_controller     = local.virtualbox_iso_source_options.audio_controller
   chipset              = local.virtualbox_iso_source_options.chipset

@@ -49,8 +49,13 @@ images = {
       alias_default_architecture = "amd64"
     }
 
+    # The virtio adapter, with its driver installed at first logon, because Windows rejects the usbnet adapter since the 2026-09 cumulative update (#665).
     virtualbox = {
       audio_controller          = "none"
+      boot_driver_drive         = "E:"
+      boot_driver_iso_checksum  = "sha256:303f7ae40dad495d6ae474fdc571df58958a4dbc5c37a522d80f9a203867949d"
+      boot_driver_iso_directory = "NetKVM/w11/ARM64"
+      boot_driver_iso_url       = "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/virtio-win-0.1.302.iso"
       boot_keygroup_interval    = "1s"
       boot_wait                 = "10s"
       chipset                   = "armv8virtual"
@@ -59,7 +64,7 @@ images = {
       iso_interface             = "sata"
       keyboard                  = "usb"
       mouse                     = "usbtablet"
-      nic_type                  = "usbnet"
+      nic_type                  = "virtio"
       remove_ide_controller     = "true"
       usb                       = "true"
       usb_controller            = "xhci"
