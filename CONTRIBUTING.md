@@ -126,6 +126,41 @@ Removal works like this:
 
 Apply the policy after each release is verified, as the [release routine](#release) states. The maintainer approves the exact removals immediately before they happen.
 
+## Release
+
+A release builds and publishes every configuration of the catalog under one release version, such as `2611.0.0`, and ends with the docs, the tag, and the GitHub release. The maintainer runs it, and approves every write to R2 or the metadata host that `publish` doesn't make.
+
+A box is public only once the docs site lists it. Until then, a wrong entry is removed by hand, its metadata entries and its R2 object with the maintainer's approval, and the configuration is rebuilt under the same version. Once the docs list it, a fix ships under a bumped version, such as `2611.0.1`.
+
+1. Update the cookbooks, the `lib/gusztavvargadr/chef` submodule, and the core tools the repository pins, such as Cake and the Packer plugins.
+2. Prepare each long-running host: update Packer, Chef Workstation, Vagrant, the providers, and the .NET SDK, clean the Packer caches, and trim `Downloads` to the ISOs the release needs. Keep the tool versions the same on every host for the whole release, so guest tools that follow the host, such as the VirtualBox Guest Additions, don't change partway through.
+3. Check that every `source_iso_url_remote` in `samples/*/images.pkrvars.hcl` answers 200, and update the images whose OS has a newer release.
+4. Raise the default `version` in `build.cake`.
+5. Build and publish every configuration: the maintainer queues the pipelines on `master`, a source image before the derived images built from it on the same provider.
+6. Collect the versions into the image pages: each active canonical page's `versions` lists the new version, with the components from the `test` task of the `Build <configuration>/vagrant` job of each configuration's latest succeeded `master` run.
+7. Verify, with the checks below.
+8. Apply the [retention policy](#retention).
+9. Merge the docs, which makes the release public.
+10. Write the release post under `docs/site/_posts`.
+11. Create the git tag and the GitHub release on the docs' merge commit.
+
+Verification is by hand and read-only, against `https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/gusztavvargadr/<box>`:
+
+- Each configuration's canonical box, and its `box_alias` when it has one, lists the release version for its Vagrant provider and guest architecture.
+- Every URL of every version in every document answers `curl -sIL` with 200.
+- Each alias entry's URL and checksum equal its canonical entry's. Each saved retired entry's checksum equals the registry snapshot's. Within each version and Vagrant provider, exactly one entry has `default_architecture` `true`.
+- Each image page's versions, guest architectures, and providers equal its box's document, apart from the entries retention is about to remove.
+- The pipeline's `download` job already added each new canonical entry by name and checked its checksum, so nothing is downloaded again.
+
+The commands:
+
+- `az pipelines runs list --org https://dev.azure.com/gusztavvargadr --project packer --branch master --result succeeded` gives each configuration's latest succeeded run. Its pipeline is named `<sample>.<image>.<provider>`.
+- `az devops invoke --area build --resource timeline --route-parameters project=packer buildId=<run>` finds the `Test` task of the `Build <configuration>/vagrant` job, and `--resource logs --route-parameters project=packer buildId=<run> logId=<log>` reads it.
+- `curl -s https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/gusztavvargadr/<box>` reads a document, and `rclone lsf r2:vagrant/api/v2/vagrant/gusztavvargadr/` lists them.
+- `curl -sIL -o /dev/null -w '%{http_code}' <url>` checks a URL.
+- `rclone cat r2:packer/hcp-vagrant-registry/manifest-20261031T112055Z.json` reads the registry snapshot.
+- `rclone lsf r2:packer --recursive --files-only --include '*/<yymm>.*/**'` lists a release month's payloads.
+
 ## Conventions
 
 - Every Cake task has a `.Description()`.
