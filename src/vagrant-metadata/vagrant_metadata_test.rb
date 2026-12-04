@@ -509,8 +509,9 @@ module VagrantMetadata
       code = VagrantMetadata.run(cli_arguments, runner: runner, log: log, error: StringIO.new)
 
       assert_equal(0, code, 'CLI exit code')
+      assert_equal("r2:vagrant/api/v2/vagrant/#{NAME}", runner.calls[0][0].last, 'CLI read path')
       arguments, options = runner.calls[2]
-      assert_equal("r2:vagrant/#{NAME}", arguments[2], 'CLI write path')
+      assert_equal("r2:vagrant/api/v2/vagrant/#{NAME}", arguments[2], 'CLI write path')
       document = JSON.parse(options[:stdin_data])
       assert_equal(NAME, document['name'], 'CLI document name')
       assert_equal('Ubuntu', document['description'], 'CLI document description')
@@ -528,8 +529,10 @@ module VagrantMetadata
       code = VagrantMetadata.run(arguments, runner: runner, log: StringIO.new, error: StringIO.new)
 
       assert_equal(0, code, 'CLI exit code for an alias')
+      assert_equal("r2:vagrant/api/v2/vagrant/#{alias_name}", runner.calls[0][0].last, 'alias read path')
+      assert_equal("r2:vagrant/api/v2/vagrant/#{alias_name}", runner.calls[1][0].last, 'alias read body path')
       write_arguments, write_options = runner.calls[2]
-      assert_equal("r2:vagrant/#{alias_name}", write_arguments[2], 'alias write path')
+      assert_equal("r2:vagrant/api/v2/vagrant/#{alias_name}", write_arguments[2], 'alias write path')
       assert(write_arguments.include?(%(If-Match: "#{Digest::MD5.hexdigest(body)}")), 'alias write is not conditional on the read ETag')
       document = JSON.parse(write_options[:stdin_data])
       assert_equal(alias_name, document['name'], 'alias document name')

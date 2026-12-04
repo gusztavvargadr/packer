@@ -49,20 +49,20 @@
 
 ## Metadata host
 
-`https://vagrant.gusztavvargadr.me` serves the Vagrant box metadata, so boxes resolve by name without HCP. It is a custom domain on the `vagrant` R2 bucket, which is separate from `r2:packer` and holds only metadata documents. Its objects are not released keys, so they can be rewritten and deleted.
+`https://registry.vagrant.gusztavvargadr.me` serves the Vagrant box metadata, so boxes resolve by name without HCP. It is a custom domain on the `vagrant` R2 bucket, which is separate from `r2:packer` and holds only metadata documents. Its objects are not released keys, so they can be rewritten and deleted.
 
 ### Contract
 
-- Each box's document is the object `<author>/<box>` in `r2:vagrant`, served at `https://vagrant.gusztavvargadr.me/<author>/<box>` in Vagrant's box metadata format, as `application/json`.
-- Vagrant 2.4.9 first requests `/api/v2/vagrant/<author>/<box>`, which the host doesn't serve, then `/<author>/<box>`. It reads a response as metadata only when it is `application/json`.
+- Each box's document is the object `api/v2/vagrant/<author>/<box>` in `r2:vagrant`, served at `https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/<author>/<box>` in Vagrant's box metadata format, as `application/json`. Its `name` is `<author>/<box>`.
+- Vagrant 2.4.9 expands a box name such as `gusztavvargadr/windows-server` to two URLs on the server, `/api/v2/vagrant/<author>/<box>` first and `/<author>/<box>` second, requests both, and uses the first that answers `application/json`. The host serves only the first, so the second always answers 404.
 - A document lists only entries whose payload is on R2. Every download URL is the canonical entry's object under `https://images.packer.gusztavvargadr.me`.
 - An alias entry carries its canonical entry's download URL and checksum directly, so it resolves to the canonical payload without `vagrantcloud.com` or HCP.
 - Within a version and Vagrant provider, exactly one entry has `default_architecture` `true`. It is the image's configured default (`default_architecture` for the box, `alias_default_architecture` for the alias, both `amd64` unless set) when the version has that architecture, and otherwise the alphabetically first architecture.
 
 A consumer selects the host with either of these settings. Vagrant with neither uses its default server, `https://vagrantcloud.com`:
 
-- `VAGRANT_SERVER_URL=https://vagrant.gusztavvargadr.me` in the environment, with no Vagrantfile change. The `download` target sets it on the Packer process from the Cake argument `boxMetadataOrigin`, so the sample Vagrantfiles stay unchanged.
-- `config.vm.box_server_url = "https://vagrant.gusztavvargadr.me"` in a Vagrantfile, where the environment variable would also redirect other publishers' boxes.
+- `VAGRANT_SERVER_URL=https://registry.vagrant.gusztavvargadr.me` in the environment, with no Vagrantfile change. The `download` target sets it on the Packer process from the Cake argument `boxMetadataOrigin`, so the sample Vagrantfiles stay unchanged.
+- `config.vm.box_server_url = "https://registry.vagrant.gusztavvargadr.me"` in a Vagrantfile, where the environment variable would also redirect other publishers' boxes.
 
 `VAGRANT_SERVER_URL` takes precedence over `config.vm.box_server_url` whenever it is set and not empty.
 

@@ -1,6 +1,6 @@
 # Vagrant metadata
 
-This module owns the Vagrant box metadata documents on the metadata host, `https://vagrant.gusztavvargadr.me`. Each document is the object `<author>/<box>` in the `r2:vagrant` bucket, served at `https://vagrant.gusztavvargadr.me/<author>/<box>` as `application/json`. The `vagrant-publish` stage of both OS templates runs it after the payload upload, once for the canonical box and once for the alias when the image has one. It uses only the Ruby standard library and rclone with an `r2:` remote.
+This module owns the Vagrant box metadata documents on the metadata host, `https://registry.vagrant.gusztavvargadr.me`. Each document is the object `api/v2/vagrant/<author>/<box>` in the `r2:vagrant` bucket, served at `https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/<author>/<box>` as `application/json`, the first URL Vagrant requests for a box name. The `vagrant-publish` stage of both OS templates runs it after the payload upload, once for the canonical box and once for the alias when the image has one. It uses only the Ruby standard library and rclone with an `r2:` remote.
 
 ## Command line
 
@@ -11,7 +11,7 @@ ruby vagrant_metadata.rb publish --destination r2:vagrant --author gusztavvargad
   --snapshot r2:packer/hcp-vagrant-registry/manifest-20261031T112055Z.json
 ```
 
-Every option is required. The command merges one entry into the document `<destination>/<author>/<box>` and logs the payload URL and checksum first, then the document it read (or `missing`), the document it writes, and each write's result. It exits 0 when the document holds the entry, and 1 with a message on any error.
+Every option is required. The command merges one entry into the document `<destination>/api/v2/vagrant/<author>/<box>` and logs the payload URL and checksum first, then the document it read (or `missing`), the document it writes, and each write's result. It exits 0 when the document holds the entry, and 1 with a message on any error.
 
 ## Document rules
 

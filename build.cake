@@ -4,7 +4,7 @@ var reportHostAndProvider = Argument("reportHostAndProvider", false);
 
 var author = Argument("author", "gusztavvargadr");
 var version = Argument("version", "2611.0.0");
-var boxMetadataOrigin = Argument("boxMetadataOrigin", "https://vagrant.gusztavvargadr.me");
+var boxMetadataOrigin = Argument("boxMetadataOrigin", "https://registry.vagrant.gusztavvargadr.me");
 
 var configurationParts = configuration.Split('/', StringSplitOptions.RemoveEmptyEntries);
 var sample = configurationParts.ElementAtOrDefault(0) ?? Argument<string>("sample");
