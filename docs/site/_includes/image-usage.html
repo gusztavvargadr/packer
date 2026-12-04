@@ -54,6 +54,11 @@ end
 </code></pre>
 {%- endif %}
 
+{%- if usage_providers contains "libvirt" %}
+
+<p>libvirt needs the <code>vagrant-libvirt</code> plugin.</p>
+{%- endif %}
+
 {%- if usage_providers contains "vmware_desktop" %}
 
 <p>VMware needs the <a href="https://developer.hashicorp.com/vagrant/docs/providers/vmware/vagrant-vmware-utility">Vagrant VMware Utility</a> and the <code>vagrant-vmware-desktop</code> plugin.</p>
