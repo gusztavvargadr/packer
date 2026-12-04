@@ -1,0 +1,14 @@
+---
+layout: page
+---
+{%- comment -%}
+The catalog: lists the group pages, by `order`, struck through when retired.
+{%- endcomment -%}
+<p>The following images are available:</p>
+
+{%- assign groups = site.pages | where: "layout", "image-group" | sort: "order" %}
+<ul>
+{%- for group in groups %}
+  <li>{% if group.retired %}<del>{% endif %}<a href="{{ group.url | relative_url }}">{{ group.title }}</a>{% if group.retired %}</del>{% endif %}</li>
+{%- endfor %}
+</ul>

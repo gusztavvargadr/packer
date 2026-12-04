@@ -1,0 +1,17 @@
+---
+layout: page
+---
+{%- comment -%}
+A group page: lists the image pages under its own folder, by `order`, struck through when retired.
+{%- endcomment -%}
+<p>The following images are available:</p>
+
+{%- assign images = site.pages | where: "layout", "image" | sort: "order" %}
+<ul>
+{%- for image in images -%}
+{%- assign prefix = image.dir | slice: 0, page.dir.size -%}
+{%- if prefix == page.dir and image.dir != page.dir %}
+  <li>{% if image.retired %}<del>{% endif %}<a href="{{ image.url | relative_url }}">{{ image.title }}</a>{% if image.retired %}</del>{% endif %}</li>
+{%- endif -%}
+{%- endfor %}
+</ul>

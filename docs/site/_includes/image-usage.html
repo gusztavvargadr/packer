@@ -1,0 +1,58 @@
+{%- comment -%}
+The Usage section of an image page: the Vagrantfile, the providers the box has, and how to select the metadata host.
+The providers and guest architectures come from the page's versions, or for an alias, from its canonical boxes' versions.
+{%- endcomment -%}
+{%- assign usage_providers = "" | split: "" -%}
+{%- assign usage_arm64 = false -%}
+{%- if page.alias_of -%}
+{%- for mapping in page.alias_of -%}
+{%- assign alias_architecture = mapping[0] -%}
+{%- assign canonical = site.pages | where: "box", mapping[1] | first -%}
+{%- for version in canonical.versions -%}
+{%- assign providers = version.architectures[alias_architecture] -%}
+{%- if providers -%}
+{%- assign usage_providers = usage_providers | concat: providers -%}
+{%- if mapping[0] == "arm64" -%}{%- assign usage_arm64 = true -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{%- else -%}
+{%- for version in page.versions -%}
+{%- for architecture in version.architectures -%}
+{%- assign usage_providers = usage_providers | concat: architecture[1] -%}
+{%- if architecture[0] == "arm64" -%}{%- assign usage_arm64 = true -%}{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{%- endif -%}
+{%- assign usage_providers = usage_providers | uniq | sort -%}
+<p>Use the box by name in a Vagrantfile, from its metadata host:</p>
+
+<pre><code>Vagrant.configure("2") do |config|
+  config.vm.box = "{{ site.box_author }}/{{ page.box }}"
+  config.vm.box_server_url = "{{ site.box_server_url }}"
+end
+</code></pre>
+
+<p>Start it with one of the providers it has:</p>
+
+<pre><code>{% if usage_providers.size == 0 %}vagrant up
+{% endif %}{% for provider in usage_providers %}vagrant up --provider {{ provider }}
+{% endfor %}</code></pre>
+
+<p>Instead of <code>config.vm.box_server_url</code>, the environment can select the metadata host, with no Vagrantfile change. It also redirects other publishers' boxes to this host, so use it only when every box comes from here:</p>
+
+<pre><code>export VAGRANT_SERVER_URL={{ site.box_server_url }}
+</code></pre>
+
+{%- if usage_arm64 %}
+
+<p>The ARM64 versions need an Apple-silicon Mac with VirtualBox or VMware Fusion. Select the guest architecture in the Vagrantfile:</p>
+
+<pre><code>config.vm.box_architecture = "arm64"
+</code></pre>
+{%- endif %}
+
+{%- if usage_providers contains "vmware_desktop" %}
+
+<p>VMware needs the <a href="https://developer.hashicorp.com/vagrant/docs/providers/vmware/vagrant-vmware-utility">Vagrant VMware Utility</a> and the <code>vagrant-vmware-desktop</code> plugin.</p>
+{%- endif %}

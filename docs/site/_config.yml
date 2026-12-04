@@ -12,6 +12,10 @@ github_username: gusztavvargadr
 linkedin_username: gusztavvargadr
 google_analytics: G-3KLTVPL8HC
 
+# Vagrant boxes
+box_author: gusztavvargadr
+box_server_url: "https://registry.vagrant.gusztavvargadr.me"
+
 # Build settings
 theme: minima
 plugins:

@@ -1,0 +1,64 @@
+{%- comment -%}
+The Versions section of an image page.
+A canonical box lists its own `versions`, newest first: each with its guest architectures and Vagrant providers, then its components.
+An alias lists, per version, each guest architecture its `alias_of` maps, with the canonical box's providers and a link to that canonical version.
+{%- endcomment -%}
+{%- assign provider_names = "hyperv:Hyper-V|libvirt:libvirt|virtualbox:VirtualBox|vmware_desktop:VMware" | split: "|" -%}
+
+{%- if page.alias_of -%}
+{%- assign alias_versions = "" | split: "" -%}
+{%- for mapping in page.alias_of -%}
+{%- assign alias_architecture = mapping[0] -%}
+{%- assign canonical = site.pages | where: "box", mapping[1] | first -%}
+{%- for version in canonical.versions -%}
+{%- if version.architectures[alias_architecture] -%}
+{%- assign alias_versions = alias_versions | push: version.version -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{%- assign alias_versions = alias_versions | uniq | sort | reverse -%}
+
+{%- for alias_version in alias_versions %}
+<h4 id="{{ alias_version | remove: '.' }}">{{ alias_version }}</h4>
+<ul>
+{%- for mapping in page.alias_of -%}
+{%- assign alias_architecture = mapping[0] -%}
+{%- assign canonical = site.pages | where: "box", mapping[1] | first -%}
+{%- assign version = canonical.versions | where: "version", alias_version | first -%}
+{%- assign providers = version.architectures[alias_architecture] -%}
+{%- if providers -%}
+{%- assign names = "" | split: "" -%}
+{%- for provider in providers -%}
+{%- for provider_name in provider_names -%}
+{%- assign pair = provider_name | split: ":" -%}
+{%- if pair[0] == provider -%}{%- assign names = names | push: pair[1] -%}{%- endif -%}
+{%- endfor -%}
+{%- endfor %}
+  <li>{{ mapping[0] | upcase }}: {{ names | join: ", " }}, from <a href="{{ canonical.url | relative_url }}#{{ alias_version | remove: '.' }}">{{ canonical.title }} {{ alias_version }}</a></li>
+{%- endif -%}
+{%- endfor %}
+</ul>
+{%- endfor -%}
+
+{%- else -%}
+
+{%- for version in page.versions %}
+<h4 id="{{ version.version | remove: '.' }}">{{ version.version }}</h4>
+<ul>
+{%- for architecture in version.architectures -%}
+{%- assign names = "" | split: "" -%}
+{%- for provider in architecture[1] -%}
+{%- for provider_name in provider_names -%}
+{%- assign pair = provider_name | split: ":" -%}
+{%- if pair[0] == provider -%}{%- assign names = names | push: pair[1] -%}{%- endif -%}
+{%- endfor -%}
+{%- endfor %}
+  <li>{{ architecture[0] | upcase }}: {{ names | join: ", " }}</li>
+{%- endfor -%}
+{%- for component in version.components %}
+  <li>{{ component }}</li>
+{%- endfor %}
+</ul>
+{%- endfor -%}
+
+{%- endif -%}
