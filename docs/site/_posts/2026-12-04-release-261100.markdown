@@ -32,9 +32,9 @@ The box names and versions stay the same. A box added before this release keeps 
 
 ## Catalog changes
 
-- Every active image is rebuilt as `2611.0.0`, on AMD64 for Hyper-V, libvirt, VirtualBox, and VMware, and on ARM64 for VirtualBox and VMware where the image has an ARM64 version.
+- Every active image except the Insider Preview ones is rebuilt as `2611.0.0`, for AMD64 guests on Hyper-V, libvirt, VirtualBox, and VMware, and for ARM64 guests on VirtualBox and VMware where the image has an ARM64 version.
 - The 2607 versions are removed wherever 2611 replaces them.
-- The Windows Server and Windows 11 Insider Preview images are not rebuilt for 2611. The Windows Server ones keep their 2607 versions.
+- The Insider Preview images are not rebuilt for 2611. The Windows Server ones keep their 2607 versions. The Windows 11 Insider Preview Enterprise image has no version.
 - Retired images keep their last version, under the release version the metadata host serves, such as `2407.0.0` for Windows Server 2019.
 - ARM64 is now part of each version on the image pages, instead of a page of its own.
 

@@ -33,11 +33,13 @@ The providers and guest architectures come from the page's versions, or for an a
 end
 </code></pre>
 
+{%- if usage_providers.size > 0 %}
+
 <p>Start it with one of the providers it has:</p>
 
-<pre><code>{% if usage_providers.size == 0 %}vagrant up
-{% endif %}{% for provider in usage_providers %}vagrant up --provider {{ provider }}
+<pre><code>{% for provider in usage_providers %}vagrant up --provider {{ provider }}
 {% endfor %}</code></pre>
+{%- endif %}
 
 <p>Instead of <code>config.vm.box_server_url</code>, the environment can select the metadata host, with no Vagrantfile change. It also redirects other publishers' boxes to this host, so use it only when every box comes from here:</p>
 
