@@ -1,67 +1,23 @@
 ---
-layout: page
+layout: image
 title: Xubuntu Desktop 22.04 LTS
+order: 30
+box: xubuntu-desktop-2204-lts
+contents:
+  - Xubuntu Desktop 22.04 LTS
+  - OpenSSH Server
+  - User `vagrant` with password `vagrant` and Vagrant's default SSH key
+  - 2 CPUs, 4 GB RAM
+versions:
+  - version: 2611.0.0
+    architectures:
+      amd64: [hyperv, libvirt, virtualbox, vmware_desktop]
+      arm64: [virtualbox, vmware_desktop]
+    components:
+      - OS Release 22.04.5
+      - Kernel 6.8.0-1074-azure (Hyper-V)
+      - Kernel 5.15.0-204-generic (libvirt, VirtualBox, VMware)
+      - qemu-guest-agent 6.2 (libvirt)
+      - VirtualBox Guest Additions 7.2.22 (AMD64 VirtualBox)
+      - open-vm-tools 12.3.5 (VMware)
 ---
-
-### In the box
-
-[Downloads][BoxOverview]
-
-This box has the following contents:
-
-- Xubuntu Desktop 22.04 LTS
-- OpenSSH Server
-- User `vagrant` with password `vagrant` and Vagrant's default SSH key
-- 2 CPUs, 4 GB RAM
-
-[BoxOverview]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/xubuntu-desktop-2204-lts
-
-### Versions
-
-#### 2607.1.0
-
-[Downloads][BoxVersion260710]
-
-This version provides ARM64 artifacts for VirtualBox and VMware.
-
-This version has the following contents:
-
-- [OS Release 22.04.5](https://discourse.ubuntu.com/t/jammy-jellyfish-point-release-changes/29835/8)
-- Kernel 5.15.0-186-generic
-- VirtualBox Guest Additions are not installed on ARM64
-- VMware open-vm-tools 12.3.5
-
-[BoxVersion260710]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/xubuntu-desktop-2204-lts/versions/2607.1.0
-
-#### 2607.0.0
-
-[Downloads][BoxVersion260700]
-
-This version provides AMD64 artifacts for Hyper-V, libvirt, VirtualBox and VMware, plus an ARM64 artifact for VMware.
-
-This version has the following contents:
-
-- [OS Release 22.04.5](https://discourse.ubuntu.com/t/jammy-jellyfish-point-release-changes/29835/8)
-- AMD64 Kernel 5.15.0-186-generic
-- VMware ARM64 Kernel 5.15.0-186-generic
-- Hyper-V Kernel 6.8.0-1063-azure
-- QEMU qemu-guest-agent 6.2
-- VirtualBox AMD64 [VirtualBox Guest Additions 7.2.14](https://www.virtualbox.org/wiki/Changelog-7.2#v14)
-- VMware open-vm-tools 12.3.5
-
-[BoxVersion260700]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/xubuntu-desktop-2204-lts/versions/2607.0.0
-
-#### 2601.0.0
-
-[Downloads][BoxVersion260100]
-
-This version has the following contents:
-
-- [OS Release 22.04.5](https://discourse.ubuntu.com/t/jammy-jellyfish-point-release-changes/29835/8)
-- Kernel 5.15.0-168-generic
-- Hyper-V Kernel 6.8.0-1044-azure
-- QEMU qemu-guest-agent 6.2
-- VirtualBox [VirtualBox Guest Additions 7.2.6](https://www.virtualbox.org/wiki/Changelog-7.2#v6)
-- VMware open-vm-tools 12.3.5
-
-[BoxVersion260100]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/xubuntu-desktop-2204-lts/versions/2601.0.0

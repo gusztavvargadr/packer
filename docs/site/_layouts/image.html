@@ -1,0 +1,49 @@
+---
+layout: page
+---
+{%- comment -%}
+An image page: front matter only, rendered as In the box, Usage, and Versions.
+A canonical box has `contents` and `versions`; an alias has `alias_of`, a map of guest architecture to canonical box, and shows those boxes' versions.
+{%- endcomment -%}
+<h3 id="in-the-box">In the box</h3>
+
+{%- if page.retired %}
+<p><strong>This box has been deprecated and is no longer being maintained.</strong></p>
+{%- endif %}
+
+{%- if page.alias_of %}
+{%- assign canonical_boxes = "" | split: "" %}
+{%- for mapping in page.alias_of %}
+{%- assign canonical_boxes = canonical_boxes | push: mapping[1] %}
+{%- endfor %}
+{%- assign canonical_boxes = canonical_boxes | uniq %}
+{%- if canonical_boxes.size == 1 %}
+{%- assign canonical = site.pages | where: "box", canonical_boxes[0] | first %}
+<p>This box is an alias of <a href="{{ canonical.url | relative_url }}">{{ canonical.title }}</a>.</p>
+{%- else %}
+<p>This box selects
+{%- for mapping in page.alias_of %}
+{%- assign canonical = site.pages | where: "box", mapping[1] | first %}
+{%- if forloop.last %} and{% elsif forloop.first == false %},{% endif %} <a href="{{ canonical.url | relative_url }}">{{ canonical.title }}</a> on {{ mapping[0] | upcase }}
+{%- endfor %}.</p>
+{%- endif %}
+{%- else %}
+<p>This box has the following contents:</p>
+<ul>
+{%- for item in page.contents %}
+  <li>{{ item | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>
+{%- endfor %}
+</ul>
+{%- endif %}
+
+{%- if page.note %}
+{{ page.note | markdownify }}
+{%- endif %}
+
+<h3 id="usage">Usage</h3>
+
+{% include image-usage.html %}
+
+<h3 id="versions">Versions</h3>
+
+{% include image-versions.html %}

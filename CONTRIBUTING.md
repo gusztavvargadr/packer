@@ -10,7 +10,8 @@
 - Ruby, and the archive tools the [artifact-transfer README](src/artifact-transfer/README.md) lists. Every image build uses both.
 - rclone with an `r2` remote, for publication.
 - Docker, for the site preview.
-- On Apple-silicon hosts, see the site's [ARM64 page](https://packer.gusztavvargadr.me/arm64.html).
+- For ARM64 guests: an Apple-silicon Mac on the latest stable macOS, with the latest stable VirtualBox or VMware Fusion. VMware also needs the Vagrant VMware Utility and the `vagrant-vmware-desktop` plugin. Hyper-V, QEMU/libvirt, and Intel Macs don't build ARM64 guests.
+- Ubuntu ARM64 guests get no VirtualBox Guest Additions, because [VirtualBox doesn't support them on Ubuntu ARM64](https://www.virtualbox.org/manual/topics/guestadditions.html).
 
 ## Build
 
@@ -104,27 +105,61 @@ HCP Vagrant takes no new boxes, and its operations end on 2026-12-31, so R2 keep
 
 This policy decides which versions of the hosted Vagrant boxes stay and which go. The maintainer applies it by hand, and no tooling enforces it.
 
-Each canonical box, Vagrant provider, and guest architecture is one combination, counted separately. The versions of a combination group by release month, the `yymm` their release version starts with, so every `2607.*` version is one month. The current release month is the `yymm` of the current release version, the default `version` argument in `build.cake`.
+Each canonical box, Vagrant provider, and guest architecture is one combination, counted separately. The current release month is the `yymm` of the current release version, the default `version` argument in `build.cake`, so `2611.0.0` makes it 2611.
 
-A combination keeps a release month when both of these hold, and every other release month is removed:
-
-- It is one of the combination's latest two release months.
-- It is no more than six months behind the current release month, so a current release month of 2607 keeps 2601, and one of 2610 does not.
+- A combination with a version in the current release month keeps only that month's versions, so `2611.0.0` and a later `2611.0.1` both stay, and every older version goes.
+- A combination with no version in the current release month keeps only its newest version, such as a retired box or an image the release didn't rebuild.
+- A combination never loses its last version.
 
 These limit what is removed:
 
-- A combination never loses its last version. Where every release month has aged out, the single newest version stays.
 - An alias has no count of its own. Its metadata entry stays and goes with the canonical entry it references. A canonical entry stays where removing it would remove an alias's last version for that provider and guest architecture.
 - Removing a whole box, or a whole provider or guest architecture from a box, is a separate action the maintainer names. This policy does not do it.
 
 Removal works like this:
 
-- Removing a version removes its metadata entry and its R2 file together.
-- No metadata entry or alias is left pointing at a missing file, and the site shows only what remains.
+- The exact removals are listed first: every metadata entry, canonical and alias, with the R2 key of each canonical entry's payload.
+- The metadata entries go first, then the R2 files, so no metadata entry or alias is left pointing at a missing file. A version left with no entries goes from its document.
+- The site lists only what remains.
 - A removed release version is never published again.
 - A `vagrant.box` file on R2 that has no metadata entry is removed. Every other R2 object stays.
 
-Apply the policy only after a full new release has finished publishing. The maintainer approves the exact removals immediately before they happen.
+Apply the policy after each release is verified, as the [release routine](#release) states. The maintainer approves the exact removals immediately before they happen.
+
+## Release
+
+A release builds and publishes every configuration of the catalog under one release version, such as `2611.0.0`, and ends with the docs, the tag, and the GitHub release. The maintainer runs it, and approves every write to R2 or the metadata host that `publish` doesn't make.
+
+A box is public only once the docs site lists it. Until then, a wrong entry is removed by hand, its metadata entries and its R2 object with the maintainer's approval, and the configuration is rebuilt under the same version. Once the docs list it, a fix ships under a bumped version, such as `2611.0.1`.
+
+1. Update the cookbooks, the `lib/gusztavvargadr/chef` submodule, and the core tools the repository pins, such as Cake and the Packer plugins.
+2. Prepare each long-running host: update Packer, Chef Workstation, Vagrant, the providers, and the .NET SDK, clean the Packer caches, and trim `Downloads` to the ISOs the release needs. Keep the tool versions the same on every host for the whole release, so guest tools that follow the host, such as the VirtualBox Guest Additions, don't change partway through.
+3. Check that every `source_iso_url_remote` in `samples/*/images.pkrvars.hcl` answers 200, and update the images whose OS has a newer release.
+4. Raise the default `version` in `build.cake`.
+5. Build and publish every configuration: the maintainer queues the pipelines on `master`, a source image before the derived images built from it on the same provider.
+6. Collect the versions into the image pages: each active canonical page's `versions` lists the new version, with the components from the `test` task of the `Build <configuration>/vagrant` job of each configuration's latest succeeded `master` run.
+7. Verify, with the checks below.
+8. Apply the [retention policy](#retention).
+9. Merge the docs, which makes the release public.
+10. Write the release post under `docs/site/_posts`.
+11. Create the git tag and the GitHub release on the docs' merge commit.
+
+Verification is by hand and read-only, against `https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/gusztavvargadr/<box>`:
+
+- Each configuration's canonical box, and its `box_alias` when it has one, lists the release version for its Vagrant provider and guest architecture.
+- Every URL of every version in every document answers `curl -sIL` with 200.
+- Each alias entry's URL and checksum equal its canonical entry's. Each saved retired entry's checksum equals the registry snapshot's. Within each version and Vagrant provider, exactly one entry has `default_architecture` `true`.
+- Each image page's versions, guest architectures, and providers equal its box's document, apart from the entries retention is about to remove.
+- The pipeline's `download` job already added each new canonical entry by name and checked its checksum, so nothing is downloaded again.
+
+The commands:
+
+- `az pipelines runs list --org https://dev.azure.com/gusztavvargadr --project packer --branch master --result succeeded` gives each configuration's latest succeeded run. Its pipeline is named `<sample>.<image>.<provider>`.
+- `az devops invoke --area build --resource timeline --route-parameters project=packer buildId=<run>` finds the `Test` task of the `Build <configuration>/vagrant` job, and `--resource logs --route-parameters project=packer buildId=<run> logId=<log>` reads it.
+- `curl -s https://registry.vagrant.gusztavvargadr.me/api/v2/vagrant/gusztavvargadr/<box>` reads a document, and `rclone lsf r2:vagrant/api/v2/vagrant/gusztavvargadr/` lists them.
+- `curl -sIL -o /dev/null -w '%{http_code}' <url>` checks a URL.
+- `rclone cat r2:packer/hcp-vagrant-registry/manifest-20261031T112055Z.json` reads the registry snapshot.
+- `rclone lsf r2:packer --recursive --files-only --include '*/<yymm>.*/**'` lists a release month's payloads.
 
 ## Conventions
 

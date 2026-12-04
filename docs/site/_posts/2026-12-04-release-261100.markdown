@@ -1,0 +1,47 @@
+---
+layout: post
+title: "Release 2611.0.0"
+date: 2026-12-04 08:00:00 +0100
+categories: release
+---
+
+## Overview
+
+- The boxes no longer need HCP Vagrant, which shuts down on 2026-12-31: their metadata is served from `https://registry.vagrant.gusztavvargadr.me`, and their files from `https://images.packer.gusztavvargadr.me`.
+- Update every active image for 2611.
+- Show on each image page how to use the box, and its exact versions, guest architectures, providers, and components.
+
+## Selecting the metadata host
+
+Vagrant looks a box name up on `https://vagrantcloud.com` unless told otherwise, so select the metadata host in the Vagrantfile:
+
+```ruby
+Vagrant.configure("2") do |config|
+  config.vm.box = "gusztavvargadr/windows-server"
+  config.vm.box_server_url = "https://registry.vagrant.gusztavvargadr.me"
+end
+```
+
+Or set it in the environment, with no Vagrantfile change. This also redirects every other publisher's boxes to this host:
+
+```
+export VAGRANT_SERVER_URL=https://registry.vagrant.gusztavvargadr.me
+```
+
+The box names and versions stay the same. A box added before this release keeps its old metadata URL for `vagrant box outdated`, so add it again from the new host to keep getting updates.
+
+## Catalog changes
+
+- Every active image except the Insider Preview ones is rebuilt as `2611.0.0`, for AMD64 guests on Hyper-V, libvirt, VirtualBox, and VMware, and for ARM64 guests on VirtualBox and VMware where the image has an ARM64 version.
+- The 2607 versions are removed wherever 2611 replaces them.
+- The Insider Preview images are not rebuilt for 2611. The Windows Server ones keep their 2607 versions. The Windows 11 Insider Preview Enterprise image has no version.
+- Retired images keep their last version, under the release version the metadata host serves, such as `2407.0.0` for Windows Server 2019.
+- ARM64 is now part of each version on the image pages, instead of a page of its own.
+
+## Resources
+
+- [Image catalog]({{ site.baseurl }}{% link images/index.md %})
+- [Issues](https://github.com/gusztavvargadr/packer/issues?q=is%3Aissue+milestone%3A2611.0.0+is%3Aclosed)
+- [Pull requests](https://github.com/gusztavvargadr/packer/issues?q=is%3Apr+milestone%3A2611.0.0+is%3Aclosed)
+- [Milestone](https://github.com/gusztavvargadr/packer/milestone/71?closed=1)
+- [Release](https://github.com/gusztavvargadr/packer/releases/tag/2611.0.0)
