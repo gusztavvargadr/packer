@@ -1,78 +1,30 @@
 ---
-layout: page
+layout: image
 title: Development on Ubuntu 24.04
+order: 30
+box: development-ubuntu-2404
+contents:
+  - Git
+  - Docker Engine
+  - .NET SDK
+  - Ubuntu Desktop 24.04 LTS
+  - OpenSSH Server
+  - User `vagrant` with password `vagrant` and Vagrant's default SSH key
+  - 4 CPUs, 8 GB RAM
+versions:
+  - version: 2611.0.0
+    architectures:
+      amd64: [hyperv, libvirt, virtualbox, vmware_desktop]
+      arm64: [virtualbox, vmware_desktop]
+    components:
+      - OS Release 24.04.5
+      - Kernel 7.0.0-1020-azure (Hyper-V)
+      - Kernel 7.0.0-44-generic (libvirt, VirtualBox, VMware)
+      - qemu-guest-agent 8.2.2 (libvirt)
+      - VirtualBox Guest Additions 7.2.22 (AMD64 VirtualBox)
+      - open-vm-tools 13.0.10 (VMware)
+      - Git 2.56.1
+      - Docker Engine 29.10.1
+      - Docker Compose 5.8.1
+      - .NET SDK 10.0.115, 9.0.124, 8.0.134
 ---
-
-### In the box
-
-[Downloads][BoxOverview]
-
-This box has the following contents:
-
-- Git
-- Docker Engine
-- .NET SDK
-- Ubuntu Desktop 24.04 LTS
-- OpenSSH Server
-- User `vagrant` with password `vagrant` and Vagrant's default SSH key
-- 4 CPUs, 8 GB RAM
-
-[BoxOverview]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/development-ubuntu-2404
-
-### Versions
-
-#### 2607.1.0
-
-[Downloads][BoxVersion260710]
-
-This version provides ARM64 artifacts for VirtualBox and VMware.
-
-This version has the following contents:
-
-- Git 2.54.0
-- [Docker Engine 29.7.1](https://docs.docker.com/engine/release-notes/29/#2971)
-- Docker Compose 5.4.0
-- .NET SDK 10.0.110, 9.0.119, 8.0.129
-- [OS Release 24.04.4](https://discourse.ubuntu.com/t/ubuntu-24-04-4-lts-released/76854)
-- Kernel 7.0.0-28-generic
-- VirtualBox Guest Additions are not installed on ARM64
-- VMware open-vm-tools 13.0.0
-
-[BoxVersion260710]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/development-ubuntu-2404/versions/2607.1.0
-
-#### 2607.0.0
-
-[Downloads][BoxVersion260700]
-
-This version provides AMD64 artifacts for Hyper-V, libvirt, VirtualBox and VMware, plus an ARM64 artifact for VMware.
-
-This version has the following contents:
-
-- Git 2.54.0
-- [Docker Engine 29.6.2](https://docs.docker.com/engine/release-notes/29/#2962)
-- Docker Compose 5.3.1
-- .NET SDK 10.0.110, 9.0.119, 8.0.129
-- [OS Release 24.04.4](https://discourse.ubuntu.com/t/ubuntu-24-04-4-lts-released/76854)
-- Kernel 7.0.0-28-generic
-- QEMU qemu-guest-agent 8.2.2
-- VirtualBox AMD64 [VirtualBox Guest Additions 7.2.14](https://www.virtualbox.org/wiki/Changelog-7.2#v14)
-- VMware open-vm-tools 13.0.0
-
-[BoxVersion260700]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/development-ubuntu-2404/versions/2607.0.0
-
-#### 2601.0.0
-
-[Downloads][BoxVersion260100]
-
-This version has the following contents:
-
-- [Docker Engine 29.2.0](https://docs.docker.com/engine/release-notes/29/#2920)
-- .NET SDK 10.0.2, 9.0.12, 8.0.23
-- [OS Release 24.04.3](https://discourse.ubuntu.com/t/ubuntu-24-04-3-lts-released/65764)
-- Kernel 6.8.0-95-generic
-- Hyper-V Kernel 6.14.0-1017-azure
-- QEMU qemu-guest-agent 8.2.2
-- VirtualBox [VirtualBox Guest Additions 7.2.6](https://www.virtualbox.org/wiki/Changelog-7.2#v6)
-- VMware open-vm-tools 12.5.0
-
-[BoxVersion260100]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/development-ubuntu-2404/versions/2601.0.0

@@ -1,55 +1,27 @@
 ---
-layout: page
+layout: image
 title: Kitchen on Windows 2022
+order: 20
+box: kitchen-windows-2022
+contents:
+  - Cinc Client
+  - Windows Server 2022 Standard
+  - OpenSSH Server and WinRM
+  - Windows Updates disabled
+  - Maintenance tasks disabled
+  - Windows Defender disabled
+  - UAC disabled
+  - Generalized with Sysprep
+  - User `vagrant` with password `vagrant` and Vagrant's default SSH key
+  - 2 CPUs, 2 GB RAM
+versions:
+  - version: 2611.0.0
+    architectures:
+      amd64: [hyperv, libvirt, virtualbox, vmware_desktop]
+    components:
+      - OS Build 20348.5870
+      - VirtIO Drivers 0.1.302 (libvirt)
+      - VirtualBox Guest Additions 7.2.22 (VirtualBox)
+      - VMware Tools 13.1.5 (VMware)
+      - Cinc Client 18.11.11
 ---
-
-### In the box
-
-[Downloads][BoxOverview]
-
-This box has the following contents:
-
-- Cinc Client
-- Windows Server 2022 Standard
-- OpenSSH Server and WinRM
-- Windows Updates disabled
-- Maintenance tasks disabled
-- Windows Defender disabled
-- UAC disabled
-- Generalized with Sysprep
-- User `vagrant` with password `vagrant` and Vagrant's default SSH key
-- 2 CPUs, 2 GB RAM
-
-[BoxOverview]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/kitchen-windows-2022
-
-### Versions
-
-#### 2607.0.0
-
-[Downloads][BoxVersion260700]
-
-This version provides AMD64 artifacts for Hyper-V, libvirt, VirtualBox and VMware.
-
-This version has the following contents:
-
-- [Chef Infra Client 18.10.17](https://docs.chef.io/release_notes/client/#chef-infra-client-181017)
-- [OS Build 20348.5386](https://support.microsoft.com/en-us/servicing/os/windows-server/2026/07/july-14-2026-kb5099540-os-build-20348-5386)
-- QEMU [VirtIO Drivers 0.1.285](https://fedorapeople.org/groups/virt/virtio-win/CHANGELOG)
-- VirtualBox [VirtualBox Guest Additions 7.2.14](https://www.virtualbox.org/wiki/Changelog-7.2#v14)
-- VMware [VMware Tools 13.1.0](https://knowledge.broadcom.com/external/article?articleNumber=304809)
-
-[BoxVersion260700]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/kitchen-windows-2022/versions/2607.0.0
-
-#### 2601.0.0
-
-[Downloads][BoxVersion260100]
-
-This version has the following contents:
-
-- [Chef Infra Client 18.8.11](https://docs.chef.io/release_notes/client/#chef-infra-client-18811)
-- [OS Build 20348.4648](https://support.microsoft.com/en-us/topic/january-13-2026-kb5073457-os-build-20348-4648-d4d057c8-29c3-48a5-8d98-ce86b77ee570)
-- QEMU [VirtIO Drivers 0.1.285](https://fedorapeople.org/groups/virt/virtio-win/CHANGELOG)
-- VirtualBox [VirtualBox Guest Additions 7.2.6](https://www.virtualbox.org/wiki/Changelog-7.2#v6)
-- VMware [VMware Tools 13.0.10](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/tools/13-0-0/release-notes/vmware-tools-13010-release-notes.html)
-
-[BoxVersion260100]: https://portal.cloud.hashicorp.com/vagrant/discover/gusztavvargadr/kitchen-windows-2022/versions/2601.0.0
