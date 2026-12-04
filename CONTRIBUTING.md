@@ -10,7 +10,8 @@
 - Ruby, and the archive tools the [artifact-transfer README](src/artifact-transfer/README.md) lists. Every image build uses both.
 - rclone with an `r2` remote, for publication.
 - Docker, for the site preview.
-- On Apple-silicon hosts, see the site's [ARM64 page](https://packer.gusztavvargadr.me/arm64.html).
+- For ARM64 guests: an Apple-silicon Mac on the latest stable macOS, with the latest stable VirtualBox or VMware Fusion. VMware also needs the Vagrant VMware Utility and the `vagrant-vmware-desktop` plugin. Hyper-V, QEMU/libvirt, and Intel Macs don't build ARM64 guests.
+- Ubuntu ARM64 guests get no VirtualBox Guest Additions, because [VirtualBox doesn't support them on Ubuntu ARM64](https://www.virtualbox.org/manual/topics/guestadditions.html).
 
 ## Build
 
