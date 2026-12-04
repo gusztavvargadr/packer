@@ -236,14 +236,15 @@ module VagrantMetadata
     end
 
     options = parse_publish_options(command_arguments)
-    key = "#{options[:author]}/#{options[:box]}"
+    name = "#{options[:author]}/#{options[:box]}"
+    key = "api/v2/vagrant/#{name}"
     entry = Entry.new(options[:version], options[:provider], options[:architecture], options[:url], options[:checksum])
     description_source = -> { read_snapshot_description(rclone_cat(options[:snapshot], runner: runner), options[:box]) }
     result = publish(
       store: RcloneStore.new(options[:destination], runner: runner),
       key: key,
       entry: entry,
-      name: key,
+      name: name,
       default_architecture: options[:default_architecture],
       description_source: description_source,
       log: log
